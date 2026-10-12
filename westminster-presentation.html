@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Composed Upon Westminster Bridge · Class Presentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+:root{
+  --bg:#f3ead8; --paper:#fbf6ea; --ink:#3a2e22; --muted:#8a7a65;
+  --line:#e3d6bb; --accent:#b4621f; --accent-soft:#f0d9bd;
+  --sage:#6b8f71; --sage-soft:#dbe8d6; --rose:#b5483a; --rose-soft:#f3d6cf;
+  --radius:18px; --shadow:0 10px 30px rgba(90,65,30,.12);
+  --serif:'Playfair Display',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+
+/* ---------- background ---------- */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:radial-gradient(1200px 700px at 20% 10%,#f9f2e2 0%,transparent 60%),var(--bg)}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
+.b1{width:420px;height:420px;background:#ecd3a8;left:-100px;top:-80px}
+.b2{width:360px;height:360px;background:#d9e3c6;right:-80px;bottom:10%;animation-duration:28s}
+.b3{width:300px;height:300px;background:#f2c9b0;left:40%;bottom:-120px;animation-duration:25s}
+@keyframes drift{to{transform:translate(60px,-40px) scale(1.15)}}
+#confetti{position:fixed;inset:0;z-index:50;pointer-events:none}
+
+/* ---------- progress + controls ---------- */
+#progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:30;background:transparent}
+#progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#d9a45b);transition:width .5s ease}
+#controls{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;
+  background:rgba(251,246,234,.85);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:999px;padding:6px 10px;box-shadow:var(--shadow)}
+#controls button{width:38px;height:38px;border-radius:50%;font-size:18px;transition:.2s}
+#controls button:hover{background:var(--accent-soft);transform:scale(1.08)}
+#counter{font-size:13px;color:var(--muted);min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+#keys{position:fixed;bottom:2px;width:100%;text-align:center;font-size:10.5px;color:var(--muted);opacity:.7;z-index:20}
+
+/* ---------- slides ---------- */
+#deck{position:relative;z-index:10;height:100%}
+.slide{position:absolute;inset:0;padding:clamp(24px,5vh,56px) clamp(20px,7vw,110px) 96px;display:flex;flex-direction:column;justify-content:center;
+  opacity:0;visibility:hidden;transform:translateX(60px) scale(.98);transition:opacity .55s ease,transform .55s ease,visibility 0s .55s;overflow-y:auto}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .55s ease,transform .55s ease}
+.slide.past{transform:translateX(-60px) scale(.98)}
+.slide [data-a]{opacity:0;transform:translateY(18px)}
+.slide.active [data-a]{animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d,0)*110ms + 150ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+
+.tag{display:inline-block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:14px}
+h1{font-family:var(--serif);font-size:clamp(34px,6vw,76px);line-height:1.08;font-weight:700}
+h1 em{color:var(--accent);font-style:italic;font-weight:500}
+h2{font-family:var(--serif);font-size:clamp(26px,4vw,46px);font-weight:700;margin-bottom:8px}
+.sub{color:var(--muted);font-size:clamp(14px,1.6vw,19px);margin-top:14px;max-width:60ch;line-height:1.6}
+.rule{width:64px;height:3px;background:var(--accent);border-radius:3px;margin:22px 0}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.btn{padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:14px;font-weight:500;transition:.2s}
+.btn:hover{background:var(--accent-soft);border-color:var(--accent);transform:translateY(-2px)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:#9c5217}
+
+/* ---------- A · flip cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:6px}
+.card{perspective:900px;height:130px}
+.card-in{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.card.flip .card-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.face.front{background:var(--paper);font-family:var(--serif);font-size:25px;font-weight:700}
+.face.front small{display:block;font-family:var(--sans);font-size:11px;color:var(--muted);font-weight:400;margin-top:6px;letter-spacing:.08em}
+.face.back{background:var(--accent);color:#fff;transform:rotateY(180deg);font-size:14.5px;line-height:1.45}
+.card:hover .card-in{translate:0 -4px}
+
+/* ---------- B · fill in ---------- */
+.fill-wrap{display:grid;grid-template-columns:1fr;gap:14px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:rgba(251,246,234,.8);border:1px dashed var(--accent);border-radius:var(--radius)}
+.chip{padding:7px 14px;border-radius:999px;background:var(--accent-soft);border:1px solid #e1bb90;font-size:14px;font-weight:500;transition:.2s}
+.chip:hover{transform:translateY(-2px)}
+.chip.sel{background:var(--accent);color:#fff;transform:scale(1.06)}
+.chip.used{opacity:.25;pointer-events:none;text-decoration:line-through}
+.text{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(14px,2vw,26px);box-shadow:var(--shadow);font-size:clamp(14px,1.55vw,18.5px);line-height:2.05}
+.text p+p{margin-top:8px}
+.blank{display:inline-block;min-width:110px;min-height:30px;vertical-align:middle;margin:0 3px;padding:1px 12px;border-bottom:2px dashed var(--accent);background:rgba(180,98,31,.07);border-radius:8px 8px 0 0;font-weight:600;color:var(--accent);transition:.25s}
+.blank:hover{background:rgba(180,98,31,.16)}
+.blank.ok{border-bottom:2px solid var(--sage);background:var(--sage-soft);color:#3f6a47;pointer-events:none}
+.blank.shake,.chip.shake{animation:shake .45s;background:var(--rose-soft)}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.score{font-weight:600;color:var(--accent);font-size:15px;margin-left:auto;align-self:center}
+
+/* ---------- C · question slides ---------- */
+.qlabel{display:flex;align-items:center;gap:12px}
+.qbadge{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:20px;text-transform:lowercase}
+.question{font-family:var(--serif);font-size:clamp(24px,3.6vw,44px);line-height:1.2;font-weight:700;margin:16px 0 8px;max-width:26ch}
+.timer{height:6px;width:min(320px,70%);background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0;display:none}
+.timer.on{display:block}
+.timer span{display:block;height:100%;width:100%;background:var(--sage);transform-origin:left;transition:transform linear}
+.tcount{font-size:13px;color:var(--muted);font-weight:500;min-width:92px}
+.answer{display:none;margin-top:14px;max-width:880px}
+.answer.show{display:block;animation:rise .6s forwards}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tab{padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:13.5px;font-weight:500;transition:.2s}
+.tab:hover{border-color:var(--accent)}
+.tab.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.abox{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--radius);padding:clamp(14px,2vw,24px);box-shadow:var(--shadow);font-size:clamp(16px,1.9vw,23px);line-height:1.6;min-height:96px}
+.abox.alt{border-left-color:var(--sage)}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);vertical-align:text-bottom;margin-left:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.note{margin-top:12px;font-size:13.5px;color:#7a5a2c;background:var(--accent-soft);border-radius:12px;padding:10px 14px;max-width:880px;line-height:1.5}
+
+/* poll */
+.poll{margin-top:12px;max-width:520px}
+.poll .opt{position:relative;display:block;width:100%;text-align:left;margin-top:8px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--paper);overflow:hidden;font-weight:500}
+.poll .opt i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--sage-soft);transition:width .6s ease;z-index:0}
+.poll .opt span{position:relative;z-index:1;display:flex;justify-content:space-between}
+
+/* closing */
+.big-thanks{font-family:var(--serif);font-size:clamp(40px,8vw,104px);font-weight:700;line-height:1}
+.floaty{animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+
+@media (max-width:640px){.slide{padding-bottom:110px}#keys{display:none}.card{height:110px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+</style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div id="progress"><span></span></div>
+
+  <main id="deck" aria-live="polite"></main>
+
+  <nav id="controls" aria-label="Slide controls">
+    <button id="prev" aria-label="Previous slide">←</button>
+    <span id="counter">1 / 1</span>
+    <button id="next" aria-label="Next slide">→</button>
+    <button id="fs" aria-label="Toggle fullscreen" title="Fullscreen (F)">⛶</button>
+  </nav>
+  <p id="keys">← → navigate · R reveal · 1 2 3 switch answers · T timer · F fullscreen</p>
+
+  <script>
+(() => {
+  /* ================= DATA ================= */
+  const vocab = [
+    { w: 'doth', m: 'does (old poetic form of "does")' },
+    { w: 'majesty', m: 'dignity, grandeur, impressive authority' },
+    { w: 'domes', m: 'rounded or hemispherical roof structures' },
+    { w: 'glittering', m: 'shining or sparkling with bright light' },
+    { w: 'splendor', m: 'great beauty, magnificence' },
+    { w: 'glideth', m: 'glides (old poetic form of "glides")' },
+    { w: 'mighty', m: 'possessing great power and strength' },
+  ];
+
+  const bank = ['magnificence', 'Westminster Bridge', 'straightforward', 'the bustling city',
+                'the countryside', "the morning's beauty", 'happily asleep', 'the most beautiful scene'];
+  const blankAnswers = ['Westminster Bridge', 'the most beautiful scene', "the morning's beauty",
+                        'magnificence', 'the countryside', 'the bustling city', 'happily asleep'];
+
+  // Each question: textbook answer first, then alternative wordings.
+  const qs = [
+    { id: 'a', q: 'When was the poem composed?',
+      a: ['The poem was composed on September 3, 1802.',
+          'Wordsworth wrote it on 3 September 1802, during an early-morning crossing of Westminster Bridge.',
+          'It dates from the morning of 3rd September, 1802, exactly as the title tells us.'] },
+    { id: 'b', q: 'According to the speaker, who is dull of soul?',
+      a: ['According to the speaker, anyone who does not stop at Westminster Bridge to see the scene that morning should be dull of soul.',
+          'Anyone who could walk past this sight without pausing is, in his eyes, spiritless and insensitive.',
+          'A person who can look at such a majestic view and feel nothing lacks feeling and imagination.'] },
+    { id: 'c', q: 'How does the poet describe the beauty of morning?',
+      a: ['The poet describes the beauty of morning as a serene and magnificent sight.',
+          'He sees it as calm, bright and majestic, a fresh beauty that covers the whole city like clothing.',
+          'To him the morning is peaceful and glowing: silent, smokeless and shining over every building.'] },
+    { id: 'd', q: 'What does the word "garment" refer to? Who is wearing it?',
+      a: ['The word "garment" refers to the beauty of London. The city is wearing this garment.',
+          'It is a metaphor for the beauty of the morning, and London, personified, wears it like a cloak.',
+          'The garment is the morning light and beauty; the city is the wearer, dressed in brightness.'],
+      note: 'Discussion: the poem compares the city to a person. What is this technique called? (Personification and metaphor.)' },
+    { id: 'e', q: 'How does the poet feel when he sees such a beautiful sight?',
+      a: ['The poet feels a deep sense of calmness.',
+          'He is filled with awe and peace, deeply moved by the stillness of the city.',
+          'The view calms his heart; he says he has never felt such quiet before.'] },
+    { id: 'f', q: 'Why does the poet use words like: valley, rock and hill?',
+      a: ['The poet uses words like "valley," "rock," and "hill" to contrast the beauty of nature with the urban landscape of London, emphasizing the timeless allure of the natural world even within the heart of the city.',
+          'He compares the sunrise on the city with the sunrise on natural landscapes, to show London is just as beautiful as the countryside.',
+          'These nature words bring the countryside into the picture, suggesting that city and nature share the same calm beauty.'],
+      note: 'Teacher note: many answer keys say "contrast", but the poem leans towards comparison. Both views can be argued, so ask the class!',
+      poll: ['Compare (city = nature)', 'Contrast (city vs nature)'] },
+    { id: 'g', q: 'What impression of London does the speaker create? How does he do that?',
+      a: ['The speaker in the poem creates an impression of London as a peaceful and radiant city in the early morning, challenging the conventional view of it being noisy and busy. His vivid and descriptive language contributes to the creation of this positive impression.',
+          'London feels calm, glowing and almost asleep, unlike its usual noise and rush. He builds this through personification, vivid imagery and a quiet, admiring tone.',
+          'He shows a gentle, living city: smokeless sky, shining buildings, a slow river and a heart lying still. Lively images and comparisons create the mood.'] },
+    { id: 'h', q: 'What is the main theme of the poem?',
+      a: ['The main themes of the poem are natural beauty, and contrast between nature and urban life.',
+          'The poem is about finding beauty in everyday life and the harmony between nature and the city.',
+          'Its theme is the calm majesty of a city at dawn, proving that human-made places can move us as deeply as nature does.',],
+      note: 'Bonus: the poem also celebrates stillness, the quiet moment before the busy day begins.' },
+  ];
+
+  /* ================= BUILD SLIDES ================= */
+  const deck = document.getElementById('deck');
+  const slideHTML = [];
+  const A = (i) => `data-a style="--d:${i}"`;
+
+  slideHTML.push(`
+    <section class="slide" data-type="title">
+      <span class="tag" ${A(0)}>English · Poetry exercises</span>
+      <h1 ${A(1)}>Composed Upon<br><em>Westminster Bridge</em></h1>
+      <div class="rule" ${A(2)}></div>
+      <p class="sub" ${A(3)}>William Wordsworth · September 3, 1802<br>Vocabulary, summary and comprehension questions</p>
+      <div class="row" ${A(4)}><button class="btn primary" data-go="next">Let's begin →</button></div>
+    </section>`);
+
+  slideHTML.push(`
+    <section class="slide" data-type="vocab">
+      <span class="tag" ${A(0)}>Exercise A</span>
+      <h2 ${A(1)}>What do these words mean?</h2>
+      <p class="hint" ${A(2)}>Click a card to flip it, or ask a student to guess first.</p>
+      <div class="cards" ${A(3)}>
+        ${vocab.map(v => `
+          <div class="card" tabindex="0"><div class="card-in">
+            <div class="face front"><div>${v.w}<small>TAP TO FLIP</small></div></div>
+            <div class="face back">${v.m}</div>
+          </div></div>`).join('')}
+      </div>
+      <div class="row" ${A(4)}>
+        <button class="btn" id="flipAll">Flip all</button>
+        <button class="btn" id="hideAll">Hide all</button>
+        <button class="btn" id="shuffle">Shuffle</button>
+      </div>
+    </section>`);
+
+  let n = 0;
+  const blank = () => `<button class="blank" data-i="${n}" data-ans="${blankAnswers[n++]}"></button>`;
+  slideHTML.push(`
+    <section class="slide" data-type="fill">
+      <span class="tag" ${A(0)}>Exercise B</span>
+      <h2 ${A(1)}>Complete the summary</h2>
+      <p class="hint" ${A(2)}>Pick a word, then click the gap it belongs to. One word does not fit!</p>
+      <div class="fill-wrap" ${A(3)}>
+        <div class="bank" id="bank">${bank.map(b => `<button class="chip" data-v="${b}">${b}</button>`).join('')}
+          <span class="score" id="score">0 / ${blankAnswers.length}</span></div>
+        <div class="text">
+          <p>A speaker shares his impressions of the view from ${blank()} in the poem 'Composed Upon Westminster Bridge, September 3, 1802' by William Wordsworth. The speaker finds the city of London with ${blank()} in the Earth. According to him, anyone who does not stop at the Westminster Bridge to see the scene that morning should be dull. The city wins the heart of the speaker as it is wearing ${blank()}.</p>
+          <p>It is early morning when the speaker describes the majesty of the city. The various landmarks visible from the bridge stand before him in all their ${blank()} in the morning light. The speaker finds him lucky as there is no "London fog" to hide the view.</p>
+          <p>According to the speaker, the sun is shining on the buildings as it shines on ${blank()}. He is also surprised to feel more peace in ${blank()} of London than anywhere else. The River Thames moves slowly beneath him. He also thinks that the city is ${blank()} before another busy day.</p>
+        </div>
+        <div class="row">
+          <button class="btn" id="showFill">Show answers</button>
+          <button class="btn" id="resetFill">Reset</button>
+        </div>
+      </div>
+    </section>`);
+
+  slideHTML.push(`
+    <section class="slide" data-type="divider">
+      <span class="tag" ${A(0)}>Exercise C</span>
+      <h1 ${A(1)}>Answer these<br><em>questions</em></h1>
+      <div class="rule" ${A(2)}></div>
+      <p class="sub" ${A(3)}>Think first, then reveal. Each answer comes with alternative ways to say it, so you can use your own words.</p>
+    </section>`);
+
+  qs.forEach(Q => {
+    slideHTML.push(`
+    <section class="slide" data-type="q" data-q="${Q.id}">
+      <div class="qlabel" ${A(0)}><span class="qbadge">${Q.id}</span><span class="tag" style="margin:0">Question ${Q.id.toUpperCase()}</span></div>
+      <p class="question" ${A(1)}>${Q.q}</p>
+      <div class="row" ${A(2)}>
+        <button class="btn" data-timer>Think time · 15s</button>
+        <button class="btn primary" data-reveal>Reveal answer</button>
+        <span class="tcount"></span>
+      </div>
+      <div class="timer"><span></span></div>
+      <div class="answer">
+        <div class="tabs">
+          <button class="tab on" data-t="0">Textbook answer</button>
+          ${Q.a.slice(1).map((_, i) => `<button class="tab" data-t="${i + 1}">In other words ${i + 1}</button>`).join('')}
+        </div>
+        <div class="abox"><span class="txt"></span><span class="caret"></span></div>
+        ${Q.note ? `<div class="note">${Q.note}</div>` : ''}
+        ${Q.poll ? `<div class="poll">${Q.poll.map((p, i) => `<button class="opt" data-vote="${i}"><i></i><span>${p}<b>0</b></span></button>`).join('')}</div>` : ''}
+      </div>
+    </section>`);
+  });
+
+  slideHTML.push(`
+    <section class="slide" data-type="end">
+      <span class="tag" ${A(0)}>The end</span>
+      <p class="big-thanks floaty" ${A(1)}>Thank you!</p>
+      <div class="rule" ${A(2)}></div>
+      <p class="sub" ${A(3)}>One last thought: if you stood on a bridge at sunrise in your own town, what would you notice first? Share it with a partner.</p>
+      <div class="row" ${A(4)}><button class="btn primary" data-go="first">↺ Start again</button></div>
+    </section>`);
+
+  deck.innerHTML = slideHTML.join('');
+
+  /* ================= NAVIGATION ================= */
+  const slides = [...deck.querySelectorAll('.slide')];
+  const counter = document.getElementById('counter');
+  const bar = document.querySelector('#progress span');
+  let cur = 0;
+
+  function go(i) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => {
+      s.classList.toggle('active', k === cur);
+      s.classList.toggle('past', k < cur);
+    });
+    counter.textContent = `${cur + 1} / ${slides.length}`;
+    bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+    history.replaceState(null, '', '#' + (cur + 1));
+    stopTimers();
+  }
+  const next = () => go(cur + 1), prev = () => go(cur - 1);
+
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.getElementById('fs').onclick = toggleFS;
+  deck.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]');
+    if (g) g.dataset.go === 'next' ? next() : go(0);
+  });
+  function toggleFS() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') next();
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(slides.length - 1);
+    else if (e.key.toLowerCase() === 'f') toggleFS();
+    else if (e.key.toLowerCase() === 'r') slides[cur].querySelector('[data-reveal]')?.click();
+    else if (e.key.toLowerCase() === 't') slides[cur].querySelector('[data-timer]')?.click();
+    else if (['1', '2', '3'].includes(e.key)) slides[cur].querySelector(`.tab[data-t="${+e.key - 1}"]`)?.click();
+  });
+  let sx = null;
+  document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 70) dx < 0 ? next() : prev();
+    sx = null;
+  });
+
+  /* ================= EXERCISE A ================= */
+  const cardsWrap = deck.querySelector('.cards');
+  cardsWrap.addEventListener('click', e => e.target.closest('.card')?.classList.toggle('flip'));
+  cardsWrap.addEventListener('keydown', e => { if (e.key === 'Enter') e.target.closest('.card')?.classList.toggle('flip'); });
+  document.getElementById('flipAll').onclick = () => cardsWrap.querySelectorAll('.card').forEach((c, i) => setTimeout(() => c.classList.add('flip'), i * 90));
+  document.getElementById('hideAll').onclick = () => cardsWrap.querySelectorAll('.card').forEach(c => c.classList.remove('flip'));
+  document.getElementById('shuffle').onclick = () => {
+    const cards = [...cardsWrap.children];
+    cards.forEach(c => c.classList.remove('flip'));
+    cards.sort(() => Math.random() - .5).forEach(c => cardsWrap.appendChild(c));
+  };
+
+  /* ================= EXERCISE B ================= */
+  const chips = [...document.querySelectorAll('.chip')];
+  const blanks = [...document.querySelectorAll('.blank')];
+  const scoreEl = document.getElementById('score');
+  let selChip = null, score = 0;
+  const upd = () => scoreEl.textContent = `${score} / ${blankAnswers.length}`;
+  const shake = el => { el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 480); };
+
+  chips.forEach(c => c.addEventListener('click', () => {
+    chips.forEach(x => x.classList.remove('sel'));
+    selChip = c; c.classList.add('sel');
+  }));
+  blanks.forEach(b => b.addEventListener('click', () => {
+    if (!selChip) { shake(b); return; }
+    if (selChip.dataset.v === b.dataset.ans) {
+      b.textContent = b.dataset.ans; b.classList.add('ok');
+      selChip.classList.remove('sel'); selChip.classList.add('used');
+      selChip = null; score++; upd();
+      const r = b.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top, 22);
+      if (score === blankAnswers.length) setTimeout(() => burst(innerWidth / 2, innerHeight / 3, 160), 250);
+    } else { shake(b); shake(selChip); }
+  }));
+  document.getElementById('showFill').onclick = () => {
+    blanks.forEach(b => { b.textContent = b.dataset.ans; b.classList.add('ok'); });
+    chips.forEach(c => { if (blankAnswers.includes(c.dataset.v)) c.classList.add('used'); });
+    score = blankAnswers.length; upd();
+  };
+  document.getElementById('resetFill').onclick = () => {
+    blanks.forEach(b => { b.textContent = ''; b.classList.remove('ok'); });
+    chips.forEach(c => c.classList.remove('used', 'sel'));
+    selChip = null; score = 0; upd();
+  };
+
+  /* ================= EXERCISE C ================= */
+  let typeToken = 0;
+  function typeText(slide, text) {
+    const el = slide.querySelector('.txt'), caret = slide.querySelector('.caret');
+    const my = ++typeToken; el.textContent = ''; caret.style.display = '';
+    let i = 0;
+    (function step() {
+      if (my !== typeToken) return;
+      i += 2; el.textContent = text.slice(0, i);
+      if (i < text.length) setTimeout(step, 14); else caret.style.display = 'none';
+    })();
+  }
+
+  const timers = new WeakMap();
+  function stopTimers() {
+    slides.forEach(s => {
+      const t = timers.get(s); if (t) { clearInterval(t); timers.delete(s); }
+      const tm = s.querySelector('.timer'); if (tm) tm.classList.remove('on');
+      const tc = s.querySelector('.tcount'); if (tc) tc.textContent = '';
+    });
+  }
+
+  slides.filter(s => s.dataset.type === 'q').forEach(slide => {
+    const Q = qs.find(x => x.id === slide.dataset.q);
+    const answer = slide.querySelector('.answer');
+    const abox = slide.querySelector('.abox');
+    const tabs = [...slide.querySelectorAll('.tab')];
+
+    function show(i) {
+      tabs.forEach((t, k) => t.classList.toggle('on', k === i));
+      abox.classList.toggle('alt', i > 0);
+      typeText(slide, Q.a[i]);
+    }
+    slide.querySelector('[data-reveal]').onclick = () => {
+      if (!answer.classList.contains('show')) {
+        answer.classList.add('show'); show(0);
+        const r = slide.querySelector('[data-reveal]').getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top, 18);
+      }
+    };
+    tabs.forEach((t, k) => t.onclick = () => show(k));
+
+    slide.querySelector('[data-timer]').onclick = () => {
+      const tm = slide.querySelector('.timer'), fill = tm.querySelector('span'), tc = slide.querySelector('.tcount');
+      clearInterval(timers.get(slide));
+      let left = 15; tm.classList.add('on'); tc.textContent = left + 's left';
+      fill.style.transition = 'none'; fill.style.transform = 'scaleX(1)';
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        fill.style.transition = 'transform 15s linear'; fill.style.transform = 'scaleX(0)';
+      }));
+      const id = setInterval(() => {
+        left--; tc.textContent = left > 0 ? left + 's left' : "Time's up!";
+        if (left <= 0) { clearInterval(id); timers.delete(slide); }
+      }, 1000);
+      timers.set(slide, id);
+    };
+
+    // poll
+    const votes = [0, 0];
+    slide.querySelectorAll('[data-vote]').forEach(btn => btn.onclick = () => {
+      votes[+btn.dataset.vote]++;
+      const total = votes[0] + votes[1];
+      slide.querySelectorAll('[data-vote]').forEach((b, k) => {
+        b.querySelector('b').textContent = votes[k];
+        b.querySelector('i').style.width = (votes[k] / total * 100) + '%';
+      });
+    });
+  });
+
+  /* ================= CONFETTI ================= */
+  const cv = document.getElementById('confetti'), ctx = cv.getContext('2d');
+  let parts = [], raf = null;
+  const fit = () => { cv.width = innerWidth; cv.height = innerHeight; };
+  addEventListener('resize', fit); fit();
+  const colors = ['#b4621f', '#d9a45b', '#6b8f71', '#e8c9a0', '#b5483a', '#8a6a3a'];
+
+  function burst(x, y, count) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, s = 3 + Math.random() * 6;
+      parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 4, g: .22, w: 5 + Math.random() * 6, h: 3 + Math.random() * 5,
+                   r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: colors[(Math.random() * colors.length) | 0], life: 90 + Math.random() * 40 });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter(p => p.life-- > 0);
+    parts.forEach(p => {
+      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vx *= .99;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.globalAlpha = Math.min(1, p.life / 30); ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    });
+    raf = parts.length ? requestAnimationFrame(tick) : (ctx.clearRect(0, 0, cv.width, cv.height), null);
+  }
+
+  /* ================= START ================= */
+  const start = parseInt(location.hash.slice(1), 10);
+  go(Number.isFinite(start) ? start - 1 : 0);
+})();
+
+</script>
+</body>
+</html>
