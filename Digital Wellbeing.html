@@ -1,0 +1,777 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Digital Wellbeing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=EB+Garamond:wght@400..700&display=swap">
+<style>
+/* Layout concept: one full-screen stage, slides stacked in 3D space, a bottom bar for navigation.
+   Palette: beige, sand, khaki, deep khaki, ink. Serif headings, sans body. */
+:root {
+  --beige: #EFE6D6;
+  --sand: #E4D8C0;
+  --khaki: #C3B091;
+  --khaki-d: #6F6038;
+  --ink: #3A3426;
+  --soft: #5E563F;
+  --paper: #F8F3E8;
+  --line: #D3C6A8;
+  --glow: #C9BC8E;
+  --serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+}
+html, body { height: 100%; }
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--beige);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+}
+*, *::before, *::after { box-sizing: border-box; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--khaki-d); outline-offset: 3px; }
+.s-dark :focus-visible { outline-color: var(--glow); }
+h1, h2, h3, p, ul { margin: 0; }
+
+/* stage */
+.deck { position: relative; flex: 1; min-height: 0; overflow: hidden; perspective: 1500px; background: var(--beige); }
+.slide { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; visibility: hidden; opacity: 0; transform-origin: 50% 50%; }
+.slide.active { visibility: visible; opacity: 1; }
+.s-beige { background: var(--beige); color: var(--ink); }
+.s-sand { background: var(--sand); color: var(--ink); }
+.s-khaki { background: var(--khaki); color: var(--ink); }
+.s-dark { background: var(--ink); color: var(--beige); }
+.inner {
+  max-width: 1200px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding-block: clamp(24px, 5vh, 64px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 3vh, 32px);
+}
+.inner > * { min-width: 0; }
+#spiral { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; z-index: 5; }
+
+/* type */
+h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(3.2rem, 11vw, 8.5rem); line-height: 1; }
+h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 5.2vw, 4.25rem); line-height: 1.1; text-wrap: balance; }
+h3 { font-family: var(--serif); font-weight: 600; font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 1.15; }
+.eyebrow { font-size: 0.85rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--khaki-d); }
+.s-dark .eyebrow { color: var(--glow); }
+.s-khaki .eyebrow { color: var(--ink); }
+.lead { font-size: clamp(1.1rem, 2vw, 1.6rem); line-height: 1.45; color: var(--soft); max-width: 40ch; }
+.s-dark .lead { color: #D9CFB8; }
+.pull { font-family: var(--serif); font-size: clamp(1.5rem, 3.4vw, 2.9rem); line-height: 1.3; max-width: 28em; }
+.statement { font-family: var(--serif); font-weight: 500; font-size: clamp(2.2rem, 7vw, 6rem); line-height: 1.08; max-width: 14em; text-wrap: balance; }
+.hint { font-size: 0.95rem; color: var(--soft); }
+.softtxt { color: var(--soft); }
+.s-dark .softtxt { color: #D9CFB8; }
+
+/* entrance */
+.slide.enter .rise { animation: rise 800ms cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes rise {
+  from { opacity: 0; transform: perspective(800px) translateY(36px) rotateX(-14deg); }
+  to { opacity: 1; transform: perspective(800px) translateY(0) rotateX(0deg); }
+}
+
+/* cover */
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 40px; align-items: center; }
+.col { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(14px, 2.4vh, 24px); }
+.cta { background: var(--ink); color: var(--beige); padding: 14px 32px; min-height: 48px; border-radius: 999px; font-size: 1.1rem; font-weight: 500; transition: transform 200ms ease, background 200ms ease; }
+.cta:hover { transform: translateY(-2px); background: var(--khaki-d); }
+.rings { perspective: 900px; width: 100%; max-width: 460px; justify-self: center; aspect-ratio: 1 / 1; }
+.tiltbox { width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 250ms ease-out; }
+.spin { width: 100%; height: 100%; animation: spin 70s linear infinite; }
+.spin svg { width: 100%; height: 100%; display: block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* pills */
+.pills { display: flex; flex-wrap: wrap; gap: 12px; }
+.pill { background: var(--khaki); color: var(--ink); font-weight: 500; font-size: 1.05rem; padding: 10px 24px; border-radius: 999px; }
+
+/* flip cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 20px; }
+.flip { position: relative; min-height: clamp(250px, 36vh, 330px); perspective: 900px; text-align: left; border-radius: 24px; }
+.flip .in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 700ms cubic-bezier(.2, .8, .2, 1); }
+.flip.flipped .in { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 24px; padding: 26px; display: flex; flex-direction: column; gap: 12px; border: 2px solid var(--line); background: var(--paper); overflow: hidden; }
+.face.back { transform: rotateY(180deg); background: var(--khaki); border-color: var(--khaki-d); justify-content: center; }
+.face.back p { font-size: 1.15rem; line-height: 1.45; }
+.face svg { width: 48px; height: 48px; color: var(--khaki-d); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tag { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.18em; color: var(--khaki-d); }
+.face.back .tag { color: var(--ink); }
+.turn { margin-top: auto; font-size: 0.9rem; color: var(--soft); }
+
+/* pick toggles */
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.pick { display: flex; align-items: flex-start; gap: 16px; width: 100%; text-align: left; padding: 20px 22px; border-radius: 20px; border: 2px solid var(--line); background: var(--paper); color: var(--ink); transition: background 250ms ease, border-color 250ms ease, transform 250ms ease; }
+.pick:hover { transform: translateY(-3px); }
+.pick .box { flex: none; position: relative; width: 28px; height: 28px; margin-top: 2px; border-radius: 50%; border: 2px solid var(--khaki-d); }
+.pick .box::after { content: ""; position: absolute; left: 8px; top: 3px; width: 7px; height: 13px; border: solid var(--ink); border-width: 0 3px 3px 0; transform: rotate(45deg); opacity: 0; transition: opacity 200ms ease; }
+.pick .txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pick strong { font-family: var(--serif); font-weight: 600; font-size: 1.4rem; line-height: 1.15; }
+.pick .txt span { color: var(--soft); font-size: 1rem; }
+.pick[aria-pressed="true"] { background: var(--khaki); border-color: var(--khaki-d); }
+.pick[aria-pressed="true"] .box { background: var(--paper); }
+.pick[aria-pressed="true"] .box::after { opacity: 1; }
+.pick[aria-pressed="true"] .txt span { color: var(--ink); }
+.s-dark .pick { background: #463F2E; border-color: #6B6048; color: var(--beige); }
+.s-dark .pick .box { border-color: var(--glow); }
+.s-dark .pick .txt span { color: #D9CFB8; }
+.s-dark .pick[aria-pressed="true"] { background: var(--khaki); border-color: var(--khaki); color: var(--ink); }
+.s-dark .pick[aria-pressed="true"] .txt span { color: var(--ink); }
+
+/* eye break */
+.step20 { display: flex; align-items: baseline; gap: 16px; border-top: 2px solid var(--khaki-d); padding: 14px 0; }
+.step20 .n { font-family: var(--serif); font-size: clamp(3rem, 7vw, 5rem); line-height: 1; color: var(--khaki-d); }
+.step20 .u { font-size: 1.25rem; font-weight: 600; }
+.step20 .d { color: var(--soft); }
+.stack { display: flex; flex-direction: column; gap: 4px; }
+.timer { background: var(--paper); border: 2px solid var(--line); border-radius: 28px; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.ringwrap { position: relative; width: 200px; height: 200px; }
+.ringwrap svg { width: 200px; height: 200px; display: block; }
+.count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 4rem; line-height: 1; }
+.status { min-height: 3em; color: var(--soft); max-width: 26ch; }
+.btn2 { background: var(--ink); color: var(--beige); padding: 12px 28px; min-height: 48px; border-radius: 999px; font-weight: 500; }
+
+/* check-in accordion */
+.qs { display: flex; flex-direction: column; border-bottom: 2px solid #BDB07F; }
+.qrow { border-top: 2px solid #BDB07F; }
+.q { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; text-align: left; padding: 18px 0; font-family: var(--serif); font-size: clamp(1.3rem, 3vw, 2.2rem); line-height: 1.2; }
+.q::after { content: "+"; flex: none; font-family: var(--sans); font-size: 1.8rem; color: var(--khaki-d); transition: transform 250ms ease; }
+.q[aria-expanded="true"]::after { transform: rotate(45deg); }
+.tip { padding: 0 0 20px; font-size: 1.1rem; color: var(--soft); max-width: 46ch; }
+
+/* closing */
+.pledge { background: #463F2E; border: 2px solid #6B6048; border-radius: 24px; padding: 22px 26px; max-width: 34em; }
+.pledge ul { padding-left: 1.2em; margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.pledge .lbl { font-weight: 600; color: var(--glow); }
+
+/* navigation */
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-block: 8px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--sand); border-top: 1px solid var(--line); color: var(--ink); }
+.nbtn { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; transition: background 200ms ease; }
+.nbtn:hover { background: var(--khaki); }
+.nbtn[disabled] { opacity: 0.35; cursor: default; }
+.nbtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dots { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; }
+.dot { width: 22px; height: 44px; display: grid; place-items: center; }
+.dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--khaki); transition: transform 250ms ease, background 250ms ease; }
+.dot[aria-current="true"]::before { background: var(--khaki-d); transform: scale(1.5); }
+.count-txt { flex: none; min-width: 3.2em; text-align: center; font-size: 0.95rem; font-variant-numeric: tabular-nums; color: var(--soft); }
+@media (max-width: 480px) { .count-txt { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide.enter .rise { animation: none; }
+  .spin { animation: none; }
+  .flip .in { transition-duration: 1ms; }
+  .tiltbox { transition: none; }
+}
+</style>
+
+<div class="deck" id="deck">
+
+<section class="slide s-sand active" id="cover" aria-label="Digital Wellbeing">
+<div class="inner">
+<div class="split">
+<div class="col">
+<h1 class="rise" style="--i:1">Digital<br>Wellbeing</h1>
+<p class="lead rise" style="--i:2">Using technology wisely, so life feels better and not busier.</p>
+<div class="rise" style="--i:3"><button class="cta" id="begin">Begin</button></div>
+</div>
+<div class="rings" id="rings" aria-hidden="true">
+<div class="tiltbox" id="tiltbox"><div class="spin">
+<svg viewBox="0 0 720 720" xmlns="http://www.w3.org/2000/svg">
+<circle cx="360" cy="220" r="150" fill="#C3B091" fill-opacity="0.28" stroke="#8C7B4F" stroke-width="3"/>
+<circle cx="500" cy="360" r="150" fill="#C3B091" fill-opacity="0.28" stroke="#8C7B4F" stroke-width="3"/>
+<circle cx="360" cy="500" r="150" fill="#C3B091" fill-opacity="0.28" stroke="#8C7B4F" stroke-width="3"/>
+<circle cx="220" cy="360" r="150" fill="#C3B091" fill-opacity="0.28" stroke="#8C7B4F" stroke-width="3"/>
+<circle cx="360" cy="360" r="64" fill="#6F6038"/>
+</svg>
+</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide s-beige" id="idea" aria-label="What is digital wellbeing">
+<div class="inner">
+<p class="eyebrow rise" style="--i:0">The big idea</p>
+<h2 class="rise" style="--i:1">What is digital wellbeing?</h2>
+<p class="pull rise" style="--i:2">A person is well digitally when their physical, social, mental, emotional and cognitive health are all in good condition.</p>
+<p class="lead rise" style="--i:3">In everyday words: a healthy, balanced relationship with technology and digital devices.</p>
+<div class="pills rise" style="--i:4">
+<span class="pill">Physical</span><span class="pill">Social</span><span class="pill">Mental</span><span class="pill">Emotional</span><span class="pill">Cognitive</span>
+</div>
+</div>
+</section>
+
+<section class="slide s-sand" id="sides" aria-label="Four sides of digital wellbeing">
+<div class="inner">
+<p class="eyebrow rise" style="--i:0">The wellbeing wheel</p>
+<h2 class="rise" style="--i:1">Four sides of digital wellbeing</h2>
+<p class="hint rise" style="--i:2">Tap a card to turn it over.</p>
+<div class="cards rise" style="--i:3">
+<button class="flip" aria-pressed="false">
+<span class="in">
+<span class="face front">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>
+<span class="tag">MENTAL</span>
+<h3>Stay clear-headed</h3>
+<span class="turn">Tap to turn over</span>
+</span>
+<span class="face back"><span class="tag">MENTAL</span><p>Keep your focus and calm, even with notifications pulling at you.</p></span>
+</span>
+</button>
+<button class="flip" aria-pressed="false">
+<span class="in">
+<span class="face front">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.5 1.8 4.5 4.5"/></svg>
+<span class="tag">SOCIAL</span>
+<h3>Stay connected</h3>
+<span class="turn">Tap to turn over</span>
+</span>
+<span class="face back"><span class="tag">SOCIAL</span><p>Make time for real people, online and in the same room.</p></span>
+</span>
+</button>
+<button class="flip" aria-pressed="false">
+<span class="in">
+<span class="face front">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+<span class="tag">EMOTIONAL</span>
+<h3>Stay kind to yourself</h3>
+<span class="turn">Tap to turn over</span>
+</span>
+<span class="face back"><span class="tag">EMOTIONAL</span><p>Notice how what you watch and scroll makes you feel.</p></span>
+</span>
+</button>
+<button class="flip" aria-pressed="false">
+<span class="in">
+<span class="face front">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+<span class="tag">PHYSICAL</span>
+<h3>Stay comfortable</h3>
+<span class="turn">Tap to turn over</span>
+</span>
+<span class="face back"><span class="tag">PHYSICAL</span><p>Look after your eyes, posture, sleep and movement.</p></span>
+</span>
+</button>
+</div>
+</div>
+</section>
+
+<section class="slide s-dark" id="habits" aria-label="Habits for balance">
+<div class="inner">
+<p class="eyebrow rise" style="--i:0">Small habits</p>
+<h2 class="rise" style="--i:1">What good balance looks like</h2>
+<p class="lead rise" style="--i:2">Tap the habits you would like to try. We will keep them for the end.</p>
+<div class="picks rise" style="--i:3">
+<button class="pick" data-habit="Manage screen time" aria-pressed="false"><span class="box"></span><span class="txt"><strong>Manage screen time</strong><span>Decide how long you will spend, not just how often you check.</span></span></button>
+<button class="pick" data-habit="Pause often" aria-pressed="false"><span class="box"></span><span class="txt"><strong>Pause often</strong><span>Take regular breaks from screens, even short ones.</span></span></button>
+<button class="pick" data-habit="Choose your content" aria-pressed="false"><span class="box"></span><span class="txt"><strong>Choose your content</strong><span>Be mindful of what you watch, read and share.</span></span></button>
+<button class="pick" data-habit="Stay safe online" aria-pressed="false"><span class="box"></span><span class="txt"><strong>Stay safe</strong><span>Protect yourself from online stress and cyberbullying.</span></span></button>
+<button class="pick" data-habit="Notice the pull" aria-pressed="false"><span class="box"></span><span class="txt"><strong>Notice the pull</strong><span>Avoid using devices too much, and watch for addictive habits.</span></span></button>
+<button class="pick" data-habit="Use it for good" aria-pressed="false"><span class="box"></span><span class="txt"><strong>Use it for good</strong><span>Stay productive, connected and informed without hurting your health or relationships.</span></span></button>
+</div>
+<p class="softtxt rise" style="--i:4" id="pickCount" aria-live="polite">0 habits chosen</p>
+</div>
+</section>
+
+<section class="slide s-khaki" id="balance" aria-label="Technology should improve life">
+<div class="inner">
+<p class="eyebrow rise" style="--i:0">The heart of it</p>
+<h2 class="statement rise" style="--i:1">Technology should improve life, not disrupt it.</h2>
+</div>
+</section>
+
+<section class="slide s-beige" id="break" aria-label="The 20-20-20 eye break">
+<div class="inner">
+<p class="eyebrow rise" style="--i:0">Try it now</p>
+<h2 class="rise" style="--i:1">The 20-20-20 eye break</h2>
+<div class="split">
+<div class="stack rise" style="--i:2">
+<div class="step20"><span class="n">20</span><span><span class="u">minutes</span><br><span class="d">Work on your screen for twenty minutes.</span></span></div>
+<div class="step20"><span class="n">20</span><span><span class="u">feet away</span><br><span class="d">Look at something far across the room or out of a window.</span></span></div>
+<div class="step20"><span class="n">20</span><span><span class="u">seconds</span><br><span class="d">Hold your gaze there and let your eyes rest.</span></span></div>
+</div>
+<div class="timer rise" style="--i:3">
+<div class="ringwrap">
+<svg viewBox="0 0 200 200" aria-hidden="true">
+<circle cx="100" cy="100" r="90" fill="none" stroke="#E4D8C0" stroke-width="12"/>
+<circle id="ring" cx="100" cy="100" r="90" fill="none" stroke="#6F6038" stroke-width="12" stroke-linecap="round" transform="rotate(-90 100 100)"/>
+</svg>
+<div class="count" id="countNum">20</div>
+</div>
+<p class="status" id="status" aria-live="polite">Press start, then look at something far away.</p>
+<button class="btn2" id="timerBtn">Start 20 seconds</button>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide s-sand" id="checkin" aria-label="Check in with yourself">
+<div class="inner">
+<p class="eyebrow rise" style="--i:0">A quiet moment</p>
+<h2 class="rise" style="--i:1">Check in with yourself</h2>
+<div class="qs rise" style="--i:2">
+<div class="qrow"><button class="q" aria-expanded="false">How do I feel after an hour of scrolling?</button><p class="tip" hidden>If you feel drained, try ten minutes outside without your phone.</p></div>
+<div class="qrow"><button class="q" aria-expanded="false">When did I last take a real break from my screen?</button><p class="tip" hidden>Set a timer: look away, stretch and drink some water.</p></div>
+<div class="qrow"><button class="q" aria-expanded="false">Who did I really talk to today, beyond messages?</button><p class="tip" hidden>Call someone you have not spoken to in a while, or send a voice note.</p></div>
+<div class="qrow"><button class="q" aria-expanded="false">Is this app helping me, or just filling time?</button><p class="tip" hidden>If it is only filling time, move it off your home screen for a week.</p></div>
+</div>
+<p class="hint rise" style="--i:3">There are no right answers. It is just a pause.</p>
+</div>
+</section>
+
+<section class="slide s-beige" id="learn" aria-label="Learning through audiovisual materials">
+<div class="inner">
+<p class="eyebrow rise" style="--i:0">Section 13.4 · Demonstration</p>
+<h2 class="rise" style="--i:1">Learning through audiovisual materials</h2>
+<p class="lead rise" style="--i:2">Put digital wellbeing into practice in three steps. Tap each one when you have done it.</p>
+<div class="picks rise" style="--i:3">
+<button class="pick" aria-pressed="false"><span class="box"></span><span class="txt"><strong>Watch</strong><span>View a short video or animation about digital wellbeing.</span></span></button>
+<button class="pick" aria-pressed="false"><span class="box"></span><span class="txt"><strong>Discuss</strong><span>Share what you noticed and how it connects to your own habits.</span></span></button>
+<button class="pick" aria-pressed="false"><span class="box"></span><span class="txt"><strong>Practise</strong><span>Pick one habit from this deck and try it for a week.</span></span></button>
+</div>
+</div>
+</section>
+
+<section class="slide s-dark" id="closing" aria-label="In short">
+<div class="inner">
+<p class="eyebrow rise" style="--i:0">In short</p>
+<h2 class="rise" style="--i:1">Use technology wisely to enhance life, and keep your health and balance.</h2>
+<div class="pledge rise" style="--i:2">
+<p class="lbl">Your pledge</p>
+<p id="pledgeEmpty">Choose a habit on the habits slide and it will show up here.</p>
+<ul id="pledgeList" hidden></ul>
+</div>
+<p class="lead rise" style="--i:3">Thank you. Now look up from the screen and say hello to someone.</p>
+<div class="rise" style="--i:4"><button class="cta" id="again" style="background:var(--khaki);color:var(--ink)">Start again</button></div>
+</div>
+</section>
+
+<canvas id="spiral" aria-hidden="true"></canvas>
+</div>
+
+<nav class="nav" aria-label="Slide navigation">
+<button class="nbtn" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div class="dots" id="dots"></div>
+<span class="count-txt" id="count" aria-hidden="true">1 / 9</span>
+<button class="nbtn" id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+
+<script>
+(function () {
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var ids = slides.map(function (s) { return s.id; });
+  var cv = document.getElementById('spiral');
+  var ctx = cv.getContext('2d');
+  var dotsEl = document.getElementById('dots');
+  var countEl = document.getElementById('count');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = 0, busy = false, W = 0, H = 0, dpr = 1;
+  var COLORS = ['#C3B091', '#6F6038', '#E4D8C0'];
+  var D1 = 700, D2 = 700;
+
+  /* dots */
+  var dots = slides.map(function (s, i) {
+    var b = document.createElement('button');
+    b.className = 'dot';
+    b.setAttribute('aria-label', 'Go to slide ' + (i + 1) + ': ' + s.getAttribute('aria-label'));
+    b.addEventListener('click', function () { go(i); });
+    dotsEl.appendChild(b);
+    return b;
+  });
+
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  function updateUI() {
+    dots.forEach(function (d, i) { d.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+    countEl.textContent = (cur + 1) + ' / ' + slides.length;
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === slides.length - 1;
+    try { history.replaceState(null, '', '#' + ids[cur]); } catch (e) {}
+    if (ids[cur] === 'closing') updatePledge();
+  }
+
+  function swap(n) {
+    slides[cur].classList.remove('active', 'enter');
+    cur = n;
+    var s = slides[cur];
+    s.classList.add('active');
+    s.scrollTop = 0;
+    void s.offsetWidth;
+    s.classList.add('enter');
+    updateUI();
+  }
+
+  /* spiral */
+  function sizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = deck.clientWidth; H = deck.clientHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  }
+  function drawSpiral(from, to, spin) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (from <= 0.001 && to >= 0.999) { ctx.fillStyle = COLORS[0]; ctx.fillRect(0, 0, W, H); }
+    var R = Math.hypot(W, H) / 2 * 1.1, turns = 3, arms = 6, T = turns * Math.PI * 2;
+    var spacing = R / (turns * arms);
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(spin);
+    ctx.lineWidth = spacing * 1.3;
+    ctx.lineCap = 'butt';
+    for (var a = 0; a < arms; a++) {
+      var base = a * Math.PI * 2 / arms;
+      ctx.strokeStyle = COLORS[a % COLORS.length];
+      ctx.beginPath();
+      var t0 = from * T, t1 = to * T, first = true;
+      for (var t = t0; t <= t1 + 0.0001; t += 0.05) {
+        var r = R * t / T;
+        var x = r * Math.cos(t + base), y = r * Math.sin(t + base);
+        if (first) { ctx.moveTo(x, y); first = false; } else { ctx.lineTo(x, y); }
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  /* one wipe per page, picked by the destination slide */
+  function cl(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  function begin() { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H); }
+  function fillAll(c) { ctx.fillStyle = c; ctx.fillRect(-2, -2, W + 4, H + 4); }
+
+  function pinwheel(sw, st, spin) {
+    begin();
+    var B = 8, seg = Math.PI * 2 / B, R = Math.hypot(W, H) / 2 * 1.1, b;
+    for (b = 0; b < B; b++) {
+      var a0 = b * seg + spin, s0 = a0 + st * seg * 1.03, s1 = a0 + sw * seg * 1.03;
+      if (s1 - s0 < 0.001) continue;
+      ctx.fillStyle = COLORS[b % 3];
+      ctx.beginPath(); ctx.moveTo(W / 2, H / 2); ctx.arc(W / 2, H / 2, R, s0, s1); ctx.closePath(); ctx.fill();
+    }
+  }
+  function blinds(p, rev) {
+    begin();
+    ctx.save();
+    ctx.translate(W / 2, H / 2); ctx.rotate(-0.5);
+    var Dg = Math.hypot(W, H) * 1.15, N = 10, w = Dg / N, i;
+    for (i = 0; i < N; i++) {
+      var l = cl(p * 1.6 - i * 0.06), x = -Dg / 2 + i * w, up = i % 2 === 1;
+      ctx.fillStyle = COLORS[i % 3];
+      if (!rev) {
+        var h = Dg * l;
+        if (h > 0) ctx.fillRect(x, up ? Dg / 2 - h : -Dg / 2, w + 1, h);
+      } else {
+        var h2 = Dg * (1 - l);
+        if (h2 > 0.5) ctx.fillRect(x, up ? -Dg / 2 : Dg / 2 - h2, w + 1, h2);
+      }
+    }
+    ctx.restore();
+  }
+  function tiles(p, rev) {
+    begin();
+    var s = Math.max(W, H) / 8, cols = Math.ceil(W / s) + 1, rows = Math.ceil(H / s) + 1, r, c;
+    for (r = 0; r < rows; r++) {
+      for (c = 0; c < cols; c++) {
+        var d = (c + r) / (cols + rows);
+        var l = cl(p * 1.9 - d * 0.9);
+        if (rev) l = 1 - l;
+        if (l <= 0.001) continue;
+        var sz = s * l * 1.02 + (l >= 0.999 ? 2 : 0);
+        ctx.save();
+        ctx.translate(c * s + s / 2, r * s + s / 2);
+        ctx.rotate((1 - l) * Math.PI / 2);
+        ctx.fillStyle = COLORS[(r + c) % 3];
+        ctx.fillRect(-sz / 2, -sz / 2, sz, sz);
+        ctx.restore();
+      }
+    }
+  }
+  function columns(p, rev) {
+    begin();
+    var N = 14, w = W / N, i;
+    for (i = 0; i < N; i++) {
+      var l = cl(p * 1.7 - i * 0.05), x = i * w;
+      ctx.fillStyle = COLORS[i % 3];
+      if (!rev) {
+        if (l > 0) ctx.fillRect(x, H * (1 - l), w + 1, H * l + 1);
+      } else {
+        var h = H * (1 - l);
+        if (h > 0.5) ctx.fillRect(x, 0, w + 1, h);
+      }
+    }
+  }
+  function dotsWipe(p, rev) {
+    begin();
+    var s = Math.max(W, H) / 10, cols = Math.ceil(W / s) + 1, rows = Math.ceil(H / s) + 1, r, c;
+    var Rm = Math.hypot(W / 2, H / 2) + s;
+    for (r = 0; r < rows; r++) {
+      for (c = 0; c < cols; c++) {
+        var x = c * s + s / 2, y = r * s + s / 2;
+        var d = Math.hypot(x - W / 2, y - H / 2) / Rm;
+        var l = cl(p * 1.9 - d * 0.9);
+        if (rev) l = 1 - l;
+        if (l <= 0.001) continue;
+        ctx.fillStyle = COLORS[(r + c) % 3];
+        ctx.beginPath(); ctx.arc(x, y, s * 0.78 * l, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  function waves(p, rev) {
+    begin();
+    var L = 3, lag = 0.12, amp = Math.min(W, H) * 0.08, k, y;
+    for (k = 0; k < L; k++) {
+      var f = rev ? cl(p * (1 + lag * (L - 1)) - lag * (L - 1 - k)) : cl(p * (1 + lag * (L - 1)) - lag * k);
+      var front = -amp + (W + 2 * amp) * f;
+      var edge = rev ? W + amp + 40 : -amp - 40;
+      ctx.fillStyle = COLORS[k % 3];
+      ctx.beginPath(); ctx.moveTo(edge, -10);
+      for (y = -10; y <= H + 10; y += 8) { ctx.lineTo(front + amp * Math.sin(y / H * Math.PI * 4 + k * 1.2 + p * 6), y); }
+      ctx.lineTo(edge, H + 10); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  var TR = [
+    /* 0 cover: ripples */ {
+      c: function (p) {
+        begin();
+        var R = Math.hypot(W, H) / 2 * 1.05, N = 6, i;
+        for (i = 0; i < N; i++) {
+          var rad = R * cl(p * 1.5 - 0.1 * i);
+          if (rad <= 0) continue;
+          ctx.fillStyle = COLORS[i % 3];
+          ctx.beginPath(); ctx.arc(W / 2, H / 2, rad, 0, Math.PI * 2); ctx.fill();
+        }
+        if (p >= 0.999) fillAll(COLORS[(N - 1) % 3]);
+      },
+      r: function (p) {
+        begin();
+        var R = Math.hypot(W, H) / 2 * 1.1, k;
+        fillAll(COLORS[2]);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath(); ctx.arc(W / 2, H / 2, R * p, 0, Math.PI * 2); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        for (k = 0; k < 4; k++) {
+          var rr = R * p - k * 36;
+          if (rr <= 0) continue;
+          ctx.strokeStyle = COLORS[k % 3]; ctx.globalAlpha = 1 - p; ctx.lineWidth = 12;
+          ctx.beginPath(); ctx.arc(W / 2, H / 2, rr, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+    },
+    /* 1 idea: spiral */ {
+      c: function (p) { drawSpiral(0, p, p * 1.4); },
+      r: function (p) { drawSpiral(p, 1, 1.4 + p * 1.2); }
+    },
+    /* 2 sides: pinwheel */ {
+      c: function (p) { pinwheel(p, 0, p * 0.8); },
+      r: function (p) { pinwheel(1, p, 0.8 + p * 0.8); }
+    },
+    /* 3 habits: diagonal blinds */ {
+      c: function (p) { blinds(p, false); },
+      r: function (p) { blinds(p, true); }
+    },
+    /* 4 balance: flipping tiles */ {
+      c: function (p) { tiles(p, false); },
+      r: function (p) { tiles(p, true); }
+    },
+    /* 5 break: rising curtains */ {
+      c: function (p) { columns(p, false); },
+      r: function (p) { columns(p, true); }
+    },
+    /* 6 check-in: spiral winding inward */ {
+      c: function (p) { drawSpiral(1 - p, 1, -p * 1.4); },
+      r: function (p) { drawSpiral(0, 1 - p, -(1.4 + p * 1.2)); }
+    },
+    /* 7 learn: halftone dots */ {
+      c: function (p) { dotsWipe(p, false); },
+      r: function (p) { dotsWipe(p, true); }
+    },
+    /* 8 closing: wave sweep */ {
+      c: function (p) { waves(p, false); },
+      r: function (p) { waves(p, true); }
+    }
+  ];
+  var VAR = [
+    function (d) { return 'rotateY(' + (40 * d) + 'deg) rotateZ(' + (-6 * d) + 'deg) scale(0.78)'; },
+    function (d) { return 'rotateX(' + (30 * d) + 'deg) scale(0.8)'; },
+    function (d) { return 'rotateZ(' + (10 * d) + 'deg) scale(0.7)'; },
+    function (d) { return 'scale(1.3) rotateZ(' + (4 * d) + 'deg)'; }
+  ];
+
+  function run(dur, step, done) {
+    var t0 = performance.now();
+    function f(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      step(ease(p));
+      if (p < 1) { requestAnimationFrame(f); } else { done(); }
+    }
+    requestAnimationFrame(f);
+  }
+
+  function go(n) {
+    if (busy || n < 0 || n >= slides.length || n === cur) return;
+    busy = true;
+    stopTimer();
+    var out = slides[cur];
+    if (reduce || !out.animate) {
+      swap(n);
+      if (slides[cur].animate) slides[cur].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+      busy = false;
+      return;
+    }
+    var dir = n > cur ? 1 : -1;
+    sizeCanvas();
+    cv.style.display = 'block';
+    var tr = TR[n], vf = VAR[n % VAR.length];
+    var outAnim = out.animate(
+      [{ transform: 'none', opacity: 1 }, { transform: vf(dir), opacity: 0.15 }],
+      { duration: D1, easing: 'ease-in', fill: 'forwards' });
+    run(D1, tr.c, function () {
+      outAnim.cancel();
+      swap(n);
+      slides[cur].animate(
+        [{ transform: vf(-dir), opacity: 0.15 }, { transform: 'none', opacity: 1 }],
+        { duration: D2, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      run(D2, tr.r, function () {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        cv.style.display = 'none';
+        busy = false;
+      });
+    });
+  }
+
+  /* navigation */
+  prevBtn.addEventListener('click', function () { go(cur - 1); });
+  nextBtn.addEventListener('click', function () { go(cur + 1); });
+  document.getElementById('begin').addEventListener('click', function () { go(1); });
+  document.getElementById('again').addEventListener('click', function () { go(0); });
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    var onControl = e.target && (e.target.tagName === 'BUTTON');
+    if (k === 'ArrowRight' || k === 'PageDown') { go(cur + 1); e.preventDefault(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { go(cur - 1); e.preventDefault(); }
+    else if (k === 'Home') { go(0); }
+    else if (k === 'End') { go(slides.length - 1); }
+    else if (k === ' ' && !onControl) { go(cur + 1); e.preventDefault(); }
+  });
+  var sx = 0, sy = 0;
+  deck.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  deck.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { go(dx < 0 ? cur + 1 : cur - 1); }
+  }, { passive: true });
+  window.addEventListener('hashchange', function () {
+    var i = ids.indexOf(location.hash.slice(1));
+    if (i >= 0 && i !== cur) go(i);
+  });
+  window.addEventListener('resize', function () { if (cv.style.display === 'block') sizeCanvas(); });
+
+  /* cover tilt */
+  var rings = document.getElementById('rings'), tilt = document.getElementById('tiltbox');
+  if (!reduce) {
+    rings.addEventListener('pointermove', function (e) {
+      var r = rings.getBoundingClientRect();
+      var nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+      tilt.style.transform = 'rotateX(' + (-ny * 24) + 'deg) rotateY(' + (nx * 24) + 'deg)';
+    });
+    rings.addEventListener('pointerleave', function () { tilt.style.transform = ''; });
+  }
+
+  /* flip cards */
+  Array.prototype.forEach.call(document.querySelectorAll('.flip'), function (b) {
+    b.addEventListener('click', function () {
+      var on = !b.classList.contains('flipped');
+      b.classList.toggle('flipped', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  });
+
+  /* picks and pledge */
+  var habitBtns = Array.prototype.slice.call(document.querySelectorAll('.pick[data-habit]'));
+  var pickCount = document.getElementById('pickCount');
+  Array.prototype.forEach.call(document.querySelectorAll('.pick'), function (b) {
+    b.addEventListener('click', function () {
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      if (b.hasAttribute('data-habit')) {
+        var n = habitBtns.filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; }).length;
+        pickCount.textContent = n + (n === 1 ? ' habit chosen' : ' habits chosen');
+      }
+    });
+  });
+  function updatePledge() {
+    var list = document.getElementById('pledgeList'), empty = document.getElementById('pledgeEmpty');
+    var chosen = habitBtns.filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; });
+    list.textContent = '';
+    chosen.forEach(function (x) {
+      var li = document.createElement('li');
+      li.textContent = x.getAttribute('data-habit');
+      list.appendChild(li);
+    });
+    list.hidden = chosen.length === 0;
+    empty.hidden = chosen.length > 0;
+  }
+
+  /* accordion */
+  Array.prototype.forEach.call(document.querySelectorAll('.q'), function (b) {
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', String(!open));
+      b.nextElementSibling.hidden = open;
+    });
+  });
+
+  /* eye-break timer */
+  var ring = document.getElementById('ring'), num = document.getElementById('countNum');
+  var status = document.getElementById('status'), tbtn = document.getElementById('timerBtn');
+  var C = 2 * Math.PI * 90, iv = null, t0 = 0, SECS = 20;
+  ring.style.strokeDasharray = C;
+  function resetTimer() {
+    ring.style.strokeDashoffset = 0;
+    num.textContent = String(SECS);
+    status.textContent = 'Press start, then look at something far away.';
+    tbtn.textContent = 'Start 20 seconds';
+  }
+  function stopTimer() { if (iv) { clearInterval(iv); iv = null; } resetTimer(); }
+  tbtn.addEventListener('click', function () {
+    if (iv) return;
+    t0 = performance.now();
+    status.textContent = 'Look at something far away and let your eyes soften.';
+    tbtn.textContent = 'Looking away…';
+    iv = setInterval(function () {
+      var el = (performance.now() - t0) / 1000;
+      ring.style.strokeDashoffset = C * Math.min(1, el / SECS);
+      num.textContent = String(Math.max(0, Math.ceil(SECS - el)));
+      if (el >= SECS) {
+        clearInterval(iv); iv = null;
+        status.textContent = 'Nice work. Blink a few times and carry on.';
+        tbtn.textContent = 'Go again';
+      }
+    }, 100);
+  });
+  resetTimer();
+
+  /* start from the hash */
+  var start = ids.indexOf(location.hash.slice(1));
+  if (start > 0) {
+    slides[0].classList.remove('active');
+    cur = start;
+    slides[cur].classList.add('active');
+  }
+  updateUI();
+})();
+</script>
+
+</body></html>
